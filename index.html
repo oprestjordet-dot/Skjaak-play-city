@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKJÅK PLAY CITY</title>
+<style>
+* { box-sizing:border-box; }
+body {
+ margin:0;
+ background:#101722;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+.screen {
+ min-height:100vh;
+ padding:30px 15px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(#102d49aa,#07101add),
+ url("https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1600") center/cover;
+}
+h1 { font-size:clamp(35px,8vw,75px); text-shadow:0 4px 15px black; }
+h2 { font-size:30px; }
+button {
+ background:#1687e8;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:15px 25px;
+ margin:8px;
+ font-size:18px;
+ cursor:pointer;
+}
+button:hover { background:#0864b5; }
+input {
+ padding:13px;
+ margin:8px;
+ border-radius:8px;
+ border:0;
+ font-size:17px;
+ max-width:90%;
+}
+.hidden { display:none; }
+.panel {
+ background:#101b2aeb;
+ padding:25px;
+ border-radius:16px;
+ width:min(500px,95%);
+}
+</style>
+</head>
+<body>
+
+<section id="intro" class="screen">
+<h1>SKJÅK<br>PLAY CITY</h1>
+<p>YOUR CITY. YOUR LIFE.</p>
+<button onclick="show('platform')">START SPILLET</button>
+</section>
+
+<section id="platform" class="screen hidden">
+<div class="panel">
+<h2>HVOR VIL DU SPILLE?</h2>
+<button onclick="show('characters')">PC</button>
+<button onclick="show('characters')">Mobil</button>
+<button onclick="show('characters')">iPad</button>
+</div>
+</section>
+
+<section id="characters" class="screen hidden">
+<div class="panel">
+<h2>VELG KARAKTER</h2>
+<div id="saved"></div>
+<input id="name" placeholder="Navn på karakter">
+<br>
+<button onclick="createCharacter()">LAG KARAKTER</button>
+</div>
+</section>
+
+<section id="game" class="screen hidden">
+<div class="panel">
+<h1>SKJÅK PLAY CITY</h1>
+<h2 id="welcome"></h2>
+<p>Byen din venter!</p>
+<p>Dette er første versjon av spillet.</p>
+<button onclick="show('characters')">BYTT KARAKTER</button>
+</div>
+</section>
+
+<script>
+function show(id) {
+ document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='characters') render();
+}
+
+function getCharacters() {
+ try { return JSON.parse(localStorage.getItem('spcCharacters')) || []; }
+ catch(e) { return []; }
+}
+
+function createCharacter() {
+ const name=document.getElementById('name').value.trim();
+ if(!name) { alert('Skriv inn et navn!'); return; }
+ const characters=getCharacters();
+ characters.push({name:name,money:1000});
+ localStorage.setItem('spcCharacters',JSON.stringify(characters));
+ document.getElementById('name').value='';
+ render();
+}
+
+function render() {
+ const box=document.getElementById('saved');
+ box.innerHTML='';
+ getCharacters().forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.textContent=c.name+' – Spill';
+  b.onclick=()=>start(c.name);
+  box.appendChild(b);
+ });
+}
+
+function start(name) {
+ document.getElementById('welcome').textContent='Velkommen, '+name+'!';
+ show('game');
+}
+</script>
+</body>
+</html>
