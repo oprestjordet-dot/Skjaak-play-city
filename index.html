@@ -1,360 +1,686 @@
-DOCTYPE html>
+<!DOCTYPE html>
 <html lang="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SKJÅK PLAY CITY</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#0878d1;color:white}
-.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:15px;background:linear-gradient(145deg,#0878d1,#092b55)}
-.hidden{display:none!important}
-.panel{width:min(550px,95vw);padding:25px;text-align:center;background:#06264bee;border:2px solid #9bdcff;border-radius:20px}
-h1{font-size:clamp(30px,7vw,52px)}
-button,input{font:inherit}
-button{padding:13px 20px;margin:7px;border:0;border-radius:10px;background:#ffda62;color:#17243a;font-weight:bold;cursor:pointer}
-input{padding:12px;border-radius:8px;border:0;margin:8px;width:90%;max-width:300px}
-#game{position:fixed;inset:0;background:#83c9ed}
-#world{width:100%;height:100%;display:block}
-#settings{position:absolute;inset:0;background:#00101dcc;display:flex;align-items:center;justify-content:center;padding:12px}
-#settingsBtn{position:absolute;right:12px;top:12px}
-#controls{position:absolute;bottom:15px;left:12px;display:grid;grid-template-columns:55px 55px 55px;gap:5px}
-#controls button{margin:0;padding:12px;background:#092d50cc;color:white;touch-action:none}
-#up{grid-column:2}#left{grid-column:1}#down{grid-column:2}#right{grid-column:3}
-#jump{position:absolute;right:18px;bottom:25px;border-radius:50%;width:75px;height:75px}
-#hint{position:absolute;top:12px;left:12px;background:#06264bee;padding:10px;border-radius:8px;font-size:13px}
+body{margin:0;overflow:hidden;font-family:Arial,sans-serif;background:#79b9e8}
+button{border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:bold;background:#247bd1;color:white;cursor:pointer}
+button:active{transform:scale(.96)}
+#game{position:fixed;inset:0}
+.panel{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:linear-gradient(145deg,#1265a5,#52a9e8,#263c91);color:white}
+.card{background:#102c50eF;padding:28px;border-radius:22px;width:min(440px,95%);box-shadow:0 10px 35px #0008}
+.card h1{font-size:32px}
+.card p{font-size:17px}
+.card button{margin:7px}
+#intro h1{font-size:38px;text-shadow:3px 4px 5px #0008}
+#intro h2{letter-spacing:4px}
+#intro .subtitle{color:#c5eaff}
+#hud{display:none;position:fixed;z-index:3;top:10px;left:10px;right:10px;color:white;text-shadow:1px 2px 3px #000;font-weight:bold;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hudbox{background:#142b3ddd;border-radius:10px;padding:9px 12px;pointer-events:auto}
+.hudbox button{font-size:13px;padding:9px;margin:2px}
+#controls{display:none;position:fixed;z-index:4;bottom:18px;left:18px;width:150px;height:150px;touch-action:none}
+#stickBase{position:absolute;left:8px;top:8px;width:128px;height:128px;border-radius:50%;background:#132d4c88;border:3px solid #ffffff99}
+#stick{position:absolute;left:43px;top:43px;width:58px;height:58px;border-radius:50%;background:#ffffffdd;border:3px solid #176fa8;box-shadow:0 2px 8px #0006}
+#jumpBtn{display:none;position:fixed;z-index:4;right:25px;bottom:35px;width:78px;height:78px;border-radius:50%;background:#e7a52b}
+#message{display:none;position:fixed;z-index:8;bottom:15px;left:50%;transform:translateX(-50%);background:#132b40eF;color:white;padding:12px 18px;border-radius:12px;text-align:center}
+#menuPanel,#shopPanel{display:none;position:fixed;inset:0;z-index:9;background:#061b2bdd;align-items:center;justify-content:center;padding:16px;color:white}
+#menuPanel .card,#shopPanel .card{max-height:90vh;overflow:auto}
+input{padding:13px;border-radius:9px;border:0;font-size:18px;width:100%;margin:8px 0}
+.small{font-size:13px;color:#c9d9e8}
+@media(pointer:fine){#controls,#jumpBtn{display:none!important}}
 </style>
 </head>
+
 <body>
+<div id="game"></div>
 
-<section id="intro" class="screen">
-<div class="panel">
-<p>ET NYTT SPILL FRA</p>
-<h1>OLA PRESENTERER</h1>
-<button onclick="show('cover')">NESTE</button>
+<!-- NY INTRO -->
+<div id="intro" class="panel">
+ <div class="card">
+  <h2>OLA PRESENTERER</h2>
+  <h1>SKJÅK PLAY CITY</h1>
+  <p class="subtitle">HEKCITY</p>
+  <p>En by i verdenen Bismo</p>
+  <button id="nextBtn">NESTE</button>
+ </div>
 </div>
-</section>
 
-<section id="cover" class="screen hidden">
-<div class="panel">
-<h1>SKJÅK PLAY CITY</h1>
-<p>Velkommen til din egen 3D-by!</p>
-<button onclick="show('platform')">NESTE</button>
+<div id="choose" class="panel" style="display:none">
+ <div class="card">
+  <h1>Velg plattform</h1>
+  <p>Hvordan vil du spille?</p>
+  <button data-platform="PC">PC</button>
+  <button data-platform="Mobil">MOBIL</button>
+  <button data-platform="iPad">IPAD</button>
+ </div>
 </div>
-</section>
 
-<section id="platform" class="screen hidden">
-<div class="panel">
-<h1>HVOR SPILLER DU?</h1>
-<button onclick="choosePlatform('PC')">PC</button>
-<button onclick="choosePlatform('Mobil')">MOBIL</button>
-<button onclick="choosePlatform('iPad')">iPad</button>
+<div id="characters" class="panel" style="display:none">
+ <div class="card">
+  <h1>Velg karakter</h1>
+  <p>Hvem skal spille?</p>
+  <button class="green" data-player="Ola">OLA</button>
+  <button class="green" data-player="Mia">MIA</button>
+ </div>
 </div>
-</section>
 
-<section id="characters" class="screen hidden">
-<div class="panel">
-<h1>LAG KARAKTER</h1>
-<p>Hva skal karakteren hete?</p>
-<input id="name" placeholder="Skriv navn" maxlength="18">
-<br>
-<button onclick="createCharacter()">LAGRE KARAKTER</button>
-<div id="saved"></div>
+<div id="hud">
+ <div class="top">
+  <div class="hudbox">
+   <span id="playerLabel">Ola</span><br>
+   <span id="moneyLabel">0 kr</span>
+  </div>
+  <div class="hudbox">HEKCITY · BISMO</div>
+  <div class="hudbox">
+   <button id="shopBtn">BUTIKK</button>
+   <button id="cameraBtn">KAMERA</button>
+   <button id="menuBtn">MENY</button>
+  </div>
+ </div>
 </div>
-</section>
 
-<section id="game" class="hidden">
-<canvas id="world"></canvas>
-<div id="hint">WASD = gå · Dra på skjermen = se rundt</div>
-<button id="settingsBtn" onclick="openSettings()">⚙ INNSTILLINGER</button>
 <div id="controls">
-<button id="up" data-move="forward">▲</button>
-<button id="left" data-move="left">◀</button>
-<button id="down" data-move="back">▼</button>
-<button id="right" data-move="right">▶</button>
+ <div id="stickBase"></div>
+ <div id="stick"></div>
 </div>
-<button id="jump" onclick="jump()">HOPP</button>
+<button id="jumpBtn">HOPP</button>
+<div id="message"></div>
 
-<div id="settings" class="hidden">
-<div class="panel">
-<h2>INNSTILLINGER</h2>
-<p id="characterInfo"></p>
-<p>Verdensnavn</p>
-<input id="worldName" value="Min by">
-<p>Karakterens alder</p>
-<input id="age" type="number" value="18" min="1" max="99">
-<br>
-<button onclick="saveWorld()">LAGRE VERDEN</button>
-<button onclick="toggleCamera()">BYTT KAMERA</button>
-<button onclick="show('characters')">BYTT KARAKTER</button>
-<button onclick="closeSettings()">TILBAKE TIL SPILLET</button>
-<p id="message"></p>
+<div id="menuPanel">
+ <div class="card">
+  <h2>SPILLMENY</h2>
+  <p>Hekcity – en by i verdenen Bismo</p>
+  <button id="resumeBtn">FORTSETT</button>
+  <button id="saveBtn">LAGRE</button>
+  <button id="switchBtn">BYTT KARAKTER</button>
+ </div>
 </div>
+
+<div id="shopPanel">
+ <div class="card">
+  <h2>HEKCITY BUTIKK</h2>
+  <p id="shopMoney">Du har 0 kr.</p>
+  <p>Hus – <strong>1 000 kr</strong></p>
+  <button id="buyHouseBtn">KJØP HUS</button>
+  <p id="houseStatus">Du eier ikke hus ennå.</p>
+  <hr>
+  <h3>HEMMELIG KODE</h3>
+  <input id="codeInput" inputmode="numeric" autocomplete="off" placeholder="Skriv inn kode">
+  <button id="redeemBtn">BRUK KODE</button>
+  <p id="codeStatus" class="small"></p>
+  <button id="closeShopBtn">LUKK BUTIKK</button>
+ </div>
 </div>
-</section>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const screens=['intro','cover','platform','characters','game'];
-let platform='PC',playerName='',scene,camera,renderer,player;
-let ready=false,angle=0,mode='third',keys={},moves={};
-let vy=0,grounded=true;
+const $ = id => document.getElementById(id);
 
-window.show=function(id){
- screens.forEach(s=>document.getElementById(s).classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- if(id==='characters')renderCharacters();
- if(id==='game')startGame();
-};
+let platform='PC';
+let playerName='Ola';
+let scene,camera,renderer,player,clock;
+let running=false;
+let cameraMode=0;
+let moveX=0,moveZ=0;
+let jumpVelocity=0;
+let money=0;
+let activeSeconds=0;
+let lastTick=Date.now();
+let houseOwned=false;
+let freeUntil=0;
+let freeUntilUpdate=false;
+let keys={};
+let lastFrame=0;
 
-window.choosePlatform=function(p){
- platform=p;
- show('characters');
-};
+const saveKey=name=>'spc_save_'+name;
 
-function characters(){
- try{return JSON.parse(localStorage.getItem('spcCharacters')||'[]')}
- catch(e){return []}
+function readSave(name){
+ try{return JSON.parse(localStorage.getItem(saveKey(name))||'{}')}
+ catch{return {}}
 }
 
-window.createCharacter=function(){
- const name=document.getElementById('name').value.trim();
- if(!name){alert('Skriv inn et navn!');return}
- const list=characters();
- list.push({name});
- localStorage.setItem('spcCharacters',JSON.stringify(list));
- document.getElementById('name').value='';
- renderCharacters();
-};
-
-function renderCharacters(){
- const box=document.getElementById('saved');
- box.innerHTML='';
- characters().forEach(c=>{
-  const b=document.createElement('button');
-  b.textContent='SPILL SOM '+c.name;
-  b.onclick=()=>{
-   playerName=c.name;
-   document.getElementById('characterInfo').textContent='Karakter: '+playerName;
-   show('game');
-  };
-  box.appendChild(b);
- });
+function saveGame(){
+ if(!playerName)return;
+ const data={money,activeSeconds,houseOwned,freeUntil,freeUntilUpdate};
+ localStorage.setItem(saveKey(playerName),JSON.stringify(data));
 }
 
-function startGame(){
- if(ready){
-  renderer.setSize(innerWidth,innerHeight);
-  return;
+function loadGame(){
+ const data=readSave(playerName);
+ money=data.money||0;
+ activeSeconds=data.activeSeconds||0;
+ houseOwned=data.houseOwned||false;
+ freeUntil=data.freeUntil||0;
+ freeUntilUpdate=data.freeUntilUpdate||false;
+ updateMoney();
+}
+
+function freeActive(){
+ return freeUntilUpdate || Date.now()<freeUntil;
+}
+
+function updateMoney(){
+ $('moneyLabel').textContent=money+' kr';
+ $('shopMoney').textContent='Du har '+money+' kr.';
+ $('houseStatus').textContent=houseOwned?'Du eier et hus!':'Du eier ikke hus ennå.';
+ $('buyHouseBtn').textContent=houseOwned?'HUS KJØPT':'KJØP HUS';
+}
+
+let messageTimer;
+function showMessage(text){
+ const el=$('message');
+ el.textContent=text;
+ el.style.display='block';
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>el.style.display='none',2600);
+}
+
+$('nextBtn').onclick=()=>{
+ $('intro').style.display='none';
+ $('choose').style.display='flex';
+};
+
+document.querySelectorAll('[data-platform]').forEach(btn=>{
+ btn.onclick=()=>{
+  platform=btn.dataset.platform;
+  $('choose').style.display='none';
+  $('characters').style.display='flex';
+ };
+});
+
+document.querySelectorAll('[data-player]').forEach(btn=>{
+ btn.onclick=()=>{
+  playerName=btn.dataset.player;
+  loadGame();
+  $('characters').style.display='none';
+  startGame();
+ };
+});
+
+/* VERDENEN BISMO OG BYEN HEKCITY */
+
+function makeMaterial(color){
+ return new THREE.MeshStandardMaterial({color,roughness:.9});
+}
+
+function addBox(x,y,z,w,h,d,color){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  makeMaterial(color)
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+ return mesh;
+}
+
+function addHouse(x,z,wallColor,roofColor){
+ const group=new THREE.Group();
+
+ const walls=new THREE.Mesh(
+  new THREE.BoxGeometry(9,6,8),
+  makeMaterial(wallColor)
+ );
+ walls.position.y=3;
+ walls.castShadow=true;
+ walls.receiveShadow=true;
+ group.add(walls);
+
+ const roof=new THREE.Mesh(
+  new THREE.ConeGeometry(7,4,4),
+  makeMaterial(roofColor)
+ );
+ roof.rotation.y=Math.PI/4;
+ roof.position.y=8;
+ roof.castShadow=true;
+ group.add(roof);
+
+ const door=new THREE.Mesh(
+  new THREE.BoxGeometry(1.5,3,0.15),
+  makeMaterial(0x51301e)
+ );
+ door.position.set(0,1.5,4.08);
+ group.add(door);
+
+ const windowMat=makeMaterial(0x8ed6ed);
+ for(const wx of [-2.8,2.8]){
+  const windowMesh=new THREE.Mesh(
+   new THREE.BoxGeometry(1.7,1.7,.15),
+   windowMat
+  );
+  windowMesh.position.set(wx,3.8,4.08);
+  group.add(windowMesh);
  }
- ready=true;
+
+ group.position.set(x,0,z);
+ scene.add(group);
+ return group;
+}
+
+function addTree(x,z){
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.35,.5,3,7),
+  makeMaterial(0x684022)
+ );
+ trunk.position.set(x,1.5,z);
+ trunk.castShadow=true;
+ scene.add(trunk);
+
+ const leaves=new THREE.Mesh(
+  new THREE.ConeGeometry(2.2,5,7),
+  makeMaterial(0x246b35)
+ );
+ leaves.position.set(x,5,z);
+ leaves.castShadow=true;
+ scene.add(leaves);
+}
+
+function createWorld(){
  scene=new THREE.Scene();
- scene.background=new THREE.Color(0x83c9ed);
- scene.fog=new THREE.Fog(0x83c9ed,45,150);
+ scene.background=new THREE.Color(0x8bc8ef);
+ scene.fog=new THREE.Fog(0x8bc8ef,100,390);
 
- camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,300);
- renderer=new THREE.WebGLRenderer({
-  canvas:document.getElementById('world'),
-  antialias:true
- });
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,700);
+
+ renderer=new THREE.WebGLRenderer({antialias:true});
  renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ $('game').appendChild(renderer.domElement);
 
- scene.add(new THREE.HemisphereLight(0xffffff,0x536b48,2));
- const sun=new THREE.DirectionalLight(0xffffff,2);
- sun.position.set(30,50,20);
+ const hemi=new THREE.HemisphereLight(0xffffff,0x61734e,2);
+ scene.add(hemi);
+
+ const sun=new THREE.DirectionalLight(0xffffff,2.1);
+ sun.position.set(80,120,60);
+ sun.castShadow=true;
+ sun.shadow.mapSize.set(2048,2048);
  scene.add(sun);
 
  const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(220,220),
-  new THREE.MeshStandardMaterial({color:0x609b55})
+  new THREE.PlaneGeometry(600,600),
+  makeMaterial(0x57934b)
  );
  ground.rotation.x=-Math.PI/2;
+ ground.receiveShadow=true;
  scene.add(ground);
 
- const road=new THREE.Mesh(
-  new THREE.PlaneGeometry(18,220),
-  new THREE.MeshStandardMaterial({color:0x343b43})
- );
- road.rotation.x=-Math.PI/2;
- road.position.y=.02;
- scene.add(road);
-
- for(let z=-100;z<110;z+=12){
-  const dash=new THREE.Mesh(
-   new THREE.BoxGeometry(.25,.03,5),
-   new THREE.MeshStandardMaterial({color:0xffffff})
-  );
-  dash.position.set(0,.04,z);
-  scene.add(dash);
+ // Veier
+ for(let z=-180;z<=180;z+=60){
+  addBox(0,.04,z,600,.08,12,0x383b40);
+ }
+ for(let x=-180;x<=180;x+=60){
+  const road=addBox(x,.05,0,12,.08,600,0x383b40);
+  road.receiveShadow=true;
  }
 
- for(let x=-5;x<=5;x++){
-  for(let z=-90;z<=90;z+=22){
-   if(Math.abs(x)<2)continue;
-   const h=5+Math.random()*13;
-   const w=5+Math.random()*4;
-   const colors=[0xc9b99b,0xd7dce0,0xb5c7b0,0xd2a77b];
-   const building=new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,7),
-    new THREE.MeshStandardMaterial({
-     color:colors[Math.floor(Math.random()*colors.length)]
-    })
-   );
-   building.position.set(x*9,h/2,z);
-   scene.add(building);
+ // Hus i Hekcity
+ const walls=[0xd8c2a0,0xb9c5d0,0xd7d0bc,0xc7a18a,0xe0d4bd,0xb5c9b0];
+ const roofs=[0x633e32,0x3d4652,0x794b36,0x454545];
+
+ for(let x=-150;x<=150;x+=30){
+  for(let z=-150;z<=150;z+=30){
+   if(Math.abs(x)<25 || Math.abs(z)<25)continue;
+   const wall=walls[Math.floor(Math.random()*walls.length)];
+   const roof=roofs[Math.floor(Math.random()*roofs.length)];
+   addHouse(x+(Math.random()*5),z+(Math.random()*5),wall,roof);
   }
  }
 
- for(let i=0;i<35;i++){
-  const x=(Math.random()>.5?1:-1)*(18+Math.random()*65);
-  const z=Math.random()*190-95;
-  const trunk=new THREE.Mesh(
-   new THREE.CylinderGeometry(.25,.35,2),
-   new THREE.MeshStandardMaterial({color:0x725035})
-  );
-  trunk.position.set(x,1,z);
-  scene.add(trunk);
-  const crown=new THREE.Mesh(
-   new THREE.ConeGeometry(1.7,4,7),
-   new THREE.MeshStandardMaterial({color:0x24643b})
-  );
-  crown.position.set(x,3.8,z);
-  scene.add(crown);
+ // Skog
+ for(let i=0;i<420;i++){
+  const x=(Math.random()-.5)*520;
+  const z=(Math.random()-.5)*520;
+  if(Math.abs(x)<170 && Math.abs(z)<170)continue;
+  addTree(x,z);
  }
 
+ // Fjell rundt Bismo
+ for(let i=0;i<34;i++){
+  const angle=i/34*Math.PI*2;
+  const radius=260;
+  const x=Math.cos(angle)*radius;
+  const z=Math.sin(angle)*radius;
+  const mountain=new THREE.Mesh(
+   new THREE.ConeGeometry(30+Math.random()*20,65+Math.random()*40,6),
+   makeMaterial(0x69796d)
+  );
+  mountain.position.set(x,35,z);
+  mountain.castShadow=true;
+  scene.add(mountain);
+ }
+
+ // Elv og bro
+ const river=new THREE.Mesh(
+  new THREE.PlaneGeometry(34,600),
+  new THREE.MeshStandardMaterial({color:0x328dc4,roughness:.25})
+ );
+ river.rotation.x=-Math.PI/2;
+ river.position.set(95,.08,0);
+ scene.add(river);
+
+ addBox(95,.4,0,42,.8,14,0x777777);
+ addBox(95,1.2,-7,42,1,0.7,0x8c8c8c);
+ addBox(95,1.2,7,42,1,0.7,0x8c8c8c);
+}
+
+/* SPILLER – 3D FIGUR MED GTA 3-INSPIRERT STIL */
+
+function createPlayer(){
  player=new THREE.Group();
- const skin=new THREE.MeshStandardMaterial({color:0xf0bd91});
- const shirt=new THREE.MeshStandardMaterial({color:0x2374c7});
- const pants=new THREE.MeshStandardMaterial({color:0x28374d});
 
- const body=new THREE.Mesh(new THREE.BoxGeometry(.8,1,.45),shirt);
- body.position.y=1.45;
- player.add(body);
+ const skin=makeMaterial(0xe1ae83);
+ const shirt=makeMaterial(playerName==='Ola'?0x2466a5:0x9b3b70);
+ const trousers=makeMaterial(0x303b4c);
+ const shoes=makeMaterial(0x202020);
 
- const head=new THREE.Mesh(new THREE.BoxGeometry(.62,.62,.62),skin);
- head.position.y=2.25;
- player.add(head);
-
- for(const x of [-.23,.23]){
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.28,.75,.32),pants);
-  leg.position.set(x,.55,0);
-  player.add(leg);
+ function part(w,h,d,mat,x,y,z){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  player.add(mesh);
+  return mesh;
  }
-0
+
+ // Bein
+ part(.48,1.5,.55,trousers,-.3,.85,0);
+ part(.48,1.5,.55,trousers,.3,.85,0);
+
+ // Sko
+ part(.55,.3,.8,shoes,-.3,.15,.12);
+ part(.55,.3,.8,shoes,.3,.15,.12);
+
+ // Kropp
+ part(1.25,1.65,.65,shirt,0,2.35,0);
+
+ // Armer
+ part(.38,1.45,.4,shirt,-.83,2.35,0);
+ part(.38,1.45,.4,shirt,.83,2.35,0);
+ part(.4,.35,.4,skin,-.83,1.55,0);
+ part(.4,.35,.4,skin,.83,1.55,0);
+
+ // Hode
+ part(.85,1,.8,skin,0,3.75,0);
+
+ // Hår
+ part(.9,.25,.85,makeMaterial(0x39291e),0,4.32,0);
+
  player.position.set(0,0,8);
  scene.add(player);
+}
+
+function startGame(){
+ if(!scene){
+  createWorld();
+  createPlayer();
+  clock=new THREE.Clock();
+ }else{
+  if(player)scene.remove(player);
+  createPlayer();
+ }
+
+ $('playerLabel').textContent=playerName;
+ $('hud').style.display='block';
+ $('controls').style.display=platform==='PC'?'none':'block';
+ $('jumpBtn').style.display=platform==='PC'?'none':'block';
+
+ running=true;
+ lastTick=Date.now();
+ lastFrame=performance.now();
  animate();
 }
 
+/* KAMERA OG BEVEGELSE */
+
 function animate(){
+ if(!running)return;
  requestAnimationFrame(animate);
- if(!renderer)return;
 
- const forward=
-  (keys.KeyW||keys.ArrowUp||moves.forward?1:0)-
-  (keys.KeyS||keys.ArrowDown||moves.back?1:0);
- const side=
-  (keys.KeyD||keys.ArrowRight||moves.right?1:0)-
-  (keys.KeyA||keys.ArrowLeft||moves.left?1:0);
+ const dt=Math.min(clock.getDelta(),.05);
 
- const speed=.13;
- player.position.x+=Math.sin(angle)*forward*speed+
-                    Math.cos(angle)*side*speed;
- player.position.z+=Math.cos(angle)*forward*speed-
-                    Math.sin(angle)*side*speed;
+ const forward=new THREE.Vector3();
+ camera.getWorldDirection(forward);
+ forward.y=0;
+ forward.normalize();
 
- player.position.x=Math.max(-75,Math.min(75,player.position.x));
- player.position.z=Math.max(-105,Math.min(105,player.position.z));
+ const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
 
- vy-=.018;
- player.position.y+=vy;
- if(player.position.y<=0){
-  player.position.y=0;
-  vy=0;
-  grounded=true;
+ const direction=new THREE.Vector3();
+ direction.addScaledVector(forward,moveZ);
+ direction.addScaledVector(right,moveX);
+
+ if(direction.length()>0){
+  direction.normalize();
+  player.position.addScaledVector(direction,12*dt);
+  player.rotation.y=Math.atan2(direction.x,direction.z);
  }
 
- player.rotation.y=angle;
+ jumpVelocity-=20*dt;
+ player.position.y+=jumpVelocity*dt;
+ if(player.position.y<0){
+  player.position.y=0;
+  jumpVelocity=0;
+ }
 
- if(mode==='third'){
-  camera.position.set(
-   player.position.x-Math.sin(angle)*6,
-   player.position.y+4,
-   player.position.z-Math.cos(angle)*6
+ if(cameraMode===0){
+  const offset=new THREE.Vector3(0,6,-11).applyAxisAngle(
+   new THREE.Vector3(0,1,0),player.rotation.y
   );
-  camera.lookAt(player.position.x,player.position.y+1.4,player.position.z);
-  player.children.forEach(o=>o.visible=true);
+  camera.position.copy(player.position).add(offset);
+  camera.lookAt(player.position.x,player.position.y+2.2,player.position.z);
  }else{
-  camera.position.set(player.position.x,player.position.y+2.2,player.position.z);
-  camera.rotation.set(0,angle+Math.PI,0);
-  player.children.forEach(o=>o.visible=false);
+  camera.position.set(player.position.x,player.position.y+4.2,player.position.z);
+  const look=new THREE.Vector3(
+   Math.sin(player.rotation.y),
+   0,
+   Math.cos(player.rotation.y)
+  );
+  camera.lookAt(camera.position.clone().add(look));
  }
 
  renderer.render(scene,camera);
 }
 
-window.jump=function(){
- if(grounded){vy=.34;grounded=false}
+$('cameraBtn').onclick=()=>{
+ cameraMode=(cameraMode+1)%2;
+ showMessage(cameraMode===0?'Tredjeperson':'Førsteperson');
 };
 
-window.openSettings=function(){
- document.getElementById('settings').classList.remove('hidden');
-};
-window.closeSettings=function(){
- document.getElementById('settings').classList.add('hidden');
-};
-window.toggleCamera=function(){
- mode=mode==='third'?'first':'third';
- document.getElementById('message').textContent=
-  mode==='third'?'Tredjeperson valgt':'Førsteperson valgt';
-};
-window.saveWorld=function(){
- const data={
-  name:document.getElementById('worldName').value,
-  age:document.getElementById('age').value,
-  character:playerName,
-  platform
- };
- localStorage.setItem('spcWorld',JSON.stringify(data));
- document.getElementById('message').textContent='Verden er lagret på denne enheten!';
-};
+/* ROBLOX-LIGNENDE JOYSTICK */
 
-addEventListener('keydown',e=>{
- keys[e.code]=true;
- if(e.code==='Space')jump();
+const base=$('stickBase');
+const stick=$('stick');
+let dragging=false;
+let center={x:0,y:0};
+
+function resetStick(){
+ stick.style.left='43px';
+ stick.style.top='43px';
+ moveX=0;
+ moveZ=0;
+ dragging=false;
+}
+
+function pointerDown(e){
+ dragging=true;
+ const r=base.getBoundingClientRect();
+ center={x:r.left+r.width/2,y:r.top+r.height/2};
+ base.setPointerCapture(e.pointerId);
+ pointerMove(e);
+}
+
+function pointerMove(e){
+ if(!dragging)return;
+ let dx=e.clientX-center.x;
+ let dy=e.clientY-center.y;
+ const max=43;
+ const len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ stick.style.left=(43+dx)+'px';
+ stick.style.top=(43+dy)+'px';
+ moveX=dx/max;
+ moveZ=-dy/max;
+}
+
+base.addEventListener('pointerdown',pointerDown);
+base.addEventListener('pointermove',pointerMove);
+base.addEventListener('pointerup',resetStick);
+base.addEventListener('pointercancel',resetStick);
+
+window.addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.code==='Space'&&player&&player.position.y<=.01)jumpVelocity=8;
+ updateKeyboard();
 });
-addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('resize',()=>{
- if(camera&&renderer){
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
+
+window.addEventListener('keyup',e=>{
+ keys[e.key.toLowerCase()]=false;
+ updateKeyboard();
+});
+
+function updateKeyboard(){
+ if(platform!=='PC')return;
+ moveZ=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+ moveX=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+}
+
+$('jumpBtn').onclick=()=>{
+ if(player&&player.position.y<=.01)jumpVelocity=8;
+};
+
+/* PENGER – 100 KR HVER 10. MINUTT */
+
+setInterval(()=>{
+ if(!playerName||!running||document.hidden)return;
+
+ const now=Date.now();
+ const elapsed=Math.max(0,Math.min((now-lastTick)/1000,2));
+ lastTick=now;
+ activeSeconds+=elapsed;
+
+ while(activeSeconds>=600){
+  activeSeconds-=600;
+  money+=100;
+  showMessage('Du fikk 100 kr!');
+  updateMoney();
+  saveGame();
+ }
+},1000);
+
+document.addEventListener('visibilitychange',()=>{
+ lastTick=Date.now();
+ if(document.hidden){
+  running=false;
+ }else if($('hud').style.display==='block'&&
+          $('menuPanel').style.display!=='flex'&&
+          $('shopPanel').style.display!=='flex'){
+  running=true;
+  lastFrame=performance.now();
+  animate();
  }
 });
 
-document.querySelectorAll('[data-move]').forEach(b=>{
- const k=b.dataset.move;
- const down=e=>{e.preventDefault();moves[k]=true};
- const up=e=>{e.preventDefault();moves[k]=false};
- b.addEventListener('pointerdown',down);
- b.addEventListener('pointerup',up);
- b.addEventListener('pointerleave',up);
- b.addEventListener('pointercancel',up);
+/* BUTIKK OG HEMMELIGE KODER */
+
+$('shopBtn').onclick=()=>{
+ running=false;
+ $('shopPanel').style.display='flex';
+ updateMoney();
+};
+
+$('closeShopBtn').onclick=()=>{
+ $('shopPanel').style.display='none';
+ running=true;
+ lastTick=Date.now();
+ clock.getDelta();
+ animate();
+};
+
+$('buyHouseBtn').onclick=()=>{
+ if(houseOwned){
+  showMessage('Du har allerede et hus!');
+  return;
+ }
+
+ if(freeActive()||money>=1000){
+  if(!freeActive())money-=1000;
+  houseOwned=true;
+  saveGame();
+  updateMoney();
+  showMessage('Gratulerer! Du har kjøpt et hus!');
+ }else{
+  showMessage('Du trenger 1 000 kr for å kjøpe hus.');
+ }
+};
+
+$('redeemBtn').onclick=()=>{
+ const code=$('codeInput').value.trim();
+
+ if(code==='34512'){
+  freeUntil=Date.now()+48*60*60*1000;
+  freeUntilUpdate=false;
+  saveGame();
+  $('codeStatus').textContent='Alt er gratis i 2 dager!';
+ }
+ else if(code==='123456789'){
+  freeUntilUpdate=true;
+  saveGame();
+  $('codeStatus').textContent='Alt er gratis helt til neste oppdatering!';
+ }
+ else{
+  $('codeStatus').textContent='Ugyldig kode. Prøv igjen.';
+ }
+
+ updateMoney();
+};
+
+/* MENY */
+
+$('menuBtn').onclick=()=>{
+ running=false;
+ $('menuPanel').style.display='flex';
+};
+
+$('resumeBtn').onclick=()=>{
+ $('menuPanel').style.display='none';
+ running=true;
+ lastTick=Date.now();
+ clock.getDelta();
+ animate();
+};
+
+$('saveBtn').onclick=()=>{
+ saveGame();
+ showMessage('Spillet er lagret!');
+};
+
+$('switchBtn').onclick=()=>{
+ saveGame();
+ $('menuPanel').style.display='none';
+ $('hud').style.display='none';
+ $('controls').style.display='none';
+ $('jumpBtn').style.display='none';
+ running=false;
+ $('characters').style.display='flex';
+};
+
+/* VINDUSSTØRRELSE */
+
+window.addEventListener('resize',()=>{
+ if(!camera||!renderer)return;
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
 
-let lastX=null;
-document.getElementById('world').addEventListener('pointerdown',e=>{
- lastX=e.clientX;
-});
-document.getElementById('world').addEventListener('pointermove',e=>{
- if(lastX!==null){
-  angle+=(e.clientX-lastX)*.006;
-  lastX=e.clientX;
- }
-});
-addEventListener('pointerup',()=>lastX=null);
 </script>
 </body>
 </html>
